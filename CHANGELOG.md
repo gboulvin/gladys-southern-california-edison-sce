@@ -13,5 +13,12 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Southern California Edison integration, created from the Gladys JavaScript template.
+- SCE TOU-D-PRIME device: current price, rate period, peak flag and minutes to the next peak, with configurable prices.
+- Scene triggers `peak_started` and `peak_ended`, scene action `get_current_rate`, and the `rate_status` dashboard widget.
+- Manifest texts and documentation in English, French, German and Spanish; US-only (`countries`).
+
+### Removed
+
+- The template demo devices, weather provider and their tests.
 
 [Unreleased]: https://github.com/gboulvin/gladys-southern-california-edison-sce/commits/main

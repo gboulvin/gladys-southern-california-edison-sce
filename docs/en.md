@@ -1,20 +1,24 @@
 # Southern California Edison
 
-TOU-D-PRIME + calendrier des événements de pointe
+Tracks the SCE **TOU-D-PRIME** time-of-use rate plan in Gladys: current price, rate period and peak events.
 
 ## Installation
 
-1. In Gladys, open **Integrations**, then the external integrations store.
-2. Search for **Southern California Edison** and click **Install**.
-3. Wait for the container to start: the integration shows up in the list.
+In Gladys, open **Integrations**, then the external integrations store. Search for **Southern California Edison** and click **Install**. Wait for the container to start.
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+The schedule is built in (Pacific time, every day): on-peak 4-9 pm, super off-peak 8 am-4 pm from October to May, off-peak otherwise. SCE changes its prices often, so enter your own prices ($/kWh) from your rate sheet. The prices are approximations by default. The integration needs no SCE account: it only computes the schedule. It is limited to the United States (SCE customers).
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+The **SCE TOU-D-PRIME** device shows the price, the rate period (0 super off-peak, 1 off-peak, 2 on-peak), a peak flag and the minutes to the next peak. Use the **Show the current rate** button in the configuration to check it.
+
+## Scenes and dashboards
+
+- Triggers **Peak period starts** / **Peak period ends**, filterable by season, with the variables `season` and `price`.
+- Scene action **Get the current rate**: outputs `price`, `period`, `is_peak`, `minutes_to_next_peak`.
+- Widget **SCE rate** for the dashboard: price, period, countdown and a refresh button.
 
 ## Help
 
