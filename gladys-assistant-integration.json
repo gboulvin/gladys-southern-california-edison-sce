@@ -3,177 +3,354 @@
   "type": "device",
   "name": "Southern California Edison",
   "description": {
-    "en": "TOU-D-PRIME + calendrier des événements de pointe",
-    "fr": "Intégration Southern California Edison (SCE) pour Gladys Assistant.",
-    "de": "Southern California Edison (SCE)-Integration für Gladys Assistant.",
-    "es": "Integración de Southern California Edison (SCE) para Gladys Assistant."
+    "en": "SCE TOU-D-PRIME rates and peak-event alerts for Gladys",
+    "fr": "Tarif SCE TOU-D-PRIME et alertes des événements de pointe",
+    "de": "SCE TOU-D-PRIME-Tarif und Spitzenzeit-Hinweise für Gladys",
+    "es": "Tarifa SCE TOU-D-PRIME y avisos de eventos de punta"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-southern-california-edison-sce:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-southern-california-edison-sce/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The TOU-D-PRIME schedule is built in (Pacific time). Check the prices below against your SCE rate sheet.",
+        "fr": "Les horaires TOU-D-PRIME sont intégrés (heure du Pacifique). Vérifiez les prix ci-dessous avec votre grille SCE.",
+        "de": "Der TOU-D-PRIME-Zeitplan ist eingebaut (Pazifikzeit). Prüfen Sie die Preise unten anhand Ihrer SCE-Preisliste.",
+        "es": "El horario TOU-D-PRIME está integrado (hora del Pacífico). Compruebe los precios con su tarifa de SCE."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.sce.com/residential/rates/Time-Of-Use-Residential-Rate-Plans",
+          "label": {
+            "en": "SCE time-of-use plans",
+            "fr": "Offres horaires SCE",
+            "de": "SCE-Zeittarife",
+            "es": "Planes por horario de SCE"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
+      "key": "on_peak_rate",
       "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "On-peak price ($/kWh)",
+        "fr": "Prix en pointe ($/kWh)",
+        "de": "Spitzenpreis ($/kWh)",
+        "es": "Precio en punta ($/kWh)"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Price per kWh in US dollars, from your SCE bill or rate sheet.",
+        "fr": "Prix du kWh en dollars US, d'après votre facture ou la grille tarifaire SCE.",
+        "de": "Preis pro kWh in US-Dollar, laut Ihrer SCE-Rechnung oder Preisliste.",
+        "es": "Precio por kWh en dólares, según su factura o la tarifa de SCE."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "placeholder": {
+        "en": "e.g. 0.5",
+        "fr": "ex. 0.5",
+        "de": "z. B. 0.5",
+        "es": "p. ej. 0.5"
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 0.5,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "key": "off_peak_rate",
+      "type": "number",
+      "label": {
+        "en": "Off-peak price ($/kWh)",
+        "fr": "Prix en heures creuses ($/kWh)",
+        "de": "Nebenzeitpreis ($/kWh)",
+        "es": "Precio fuera de punta ($/kWh)"
+      },
+      "description": {
+        "en": "Price per kWh in US dollars, from your SCE bill or rate sheet.",
+        "fr": "Prix du kWh en dollars US, d'après votre facture ou la grille tarifaire SCE.",
+        "de": "Preis pro kWh in US-Dollar, laut Ihrer SCE-Rechnung oder Preisliste.",
+        "es": "Precio por kWh en dólares, según su factura o la tarifa de SCE."
+      },
+      "placeholder": {
+        "en": "e.g. 0.3",
+        "fr": "ex. 0.3",
+        "de": "z. B. 0.3",
+        "es": "p. ej. 0.3"
+      },
+      "required": false,
+      "default": 0.3,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "key": "super_off_peak_rate",
+      "type": "number",
+      "label": {
+        "en": "Super off-peak price ($/kWh)",
+        "fr": "Prix très creux ($/kWh)",
+        "de": "Preis sehr günstige Zeit ($/kWh)",
+        "es": "Precio súper valle ($/kWh)"
+      },
+      "description": {
+        "en": "Price per kWh in US dollars, from your SCE bill or rate sheet.",
+        "fr": "Prix du kWh en dollars US, d'après votre facture ou la grille tarifaire SCE.",
+        "de": "Preis pro kWh in US-Dollar, laut Ihrer SCE-Rechnung oder Preisliste.",
+        "es": "Precio por kWh en dólares, según su factura o la tarifa de SCE."
+      },
+      "placeholder": {
+        "en": "e.g. 0.2",
+        "fr": "ex. 0.2",
+        "de": "z. B. 0.2",
+        "es": "p. ej. 0.2"
+      },
+      "required": false,
+      "default": 0.2,
+      "min": 0,
+      "max": 5
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "show_rate",
+      "label": {
+        "en": "Show the current rate",
+        "fr": "Afficher le tarif actuel",
+        "de": "Aktuellen Tarif anzeigen",
+        "es": "Mostrar la tarifa actual"
+      },
+      "timeout_seconds": 15
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "peak_started",
+      "label": {
+        "en": "Peak period starts",
+        "fr": "Début de la pointe",
+        "de": "Beginn der Spitzenzeit",
+        "es": "Comienza la hora punta"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The on-peak window (4-9 pm) begins.",
+        "fr": "La plage de pointe (16 h-21 h) commence.",
+        "de": "Das Spitzenzeitfenster (16-21 Uhr) beginnt.",
+        "es": "Comienza la franja punta (16-21 h)."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "season",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Season",
+            "fr": "Saison",
+            "de": "Saison",
+            "es": "Temporada"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "summer",
+              "label": {
+                "en": "Summer (Jun-Sep)",
+                "fr": "Été (juin-sept.)",
+                "de": "Sommer (Jun-Sep)",
+                "es": "Verano (jun-sep)"
+              }
+            },
+            {
+              "value": "winter",
+              "label": {
+                "en": "Winter (Oct-May)",
+                "fr": "Hiver (oct.-mai)",
+                "de": "Winter (Okt-Mai)",
+                "es": "Invierno (oct-may)"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "season",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Season",
+            "fr": "Saison",
+            "de": "Saison",
+            "es": "Temporada"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price ($/kWh)",
+            "fr": "Prix ($/kWh)",
+            "de": "Preis ($/kWh)",
+            "es": "Precio ($/kWh)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "peak_ended",
+      "label": {
+        "en": "Peak period ends",
+        "fr": "Fin de la pointe",
+        "de": "Ende der Spitzenzeit",
+        "es": "Termina la hora punta"
+      },
+      "description": {
+        "en": "The on-peak window (4-9 pm) is over.",
+        "fr": "La plage de pointe (16 h-21 h) est terminée.",
+        "de": "Das Spitzenzeitfenster (16-21 Uhr) ist vorbei.",
+        "es": "Termina la franja punta (16-21 h)."
+      },
+      "fields": [
+        {
+          "key": "season",
+          "type": "select",
+          "label": {
+            "en": "Season",
+            "fr": "Saison",
+            "de": "Saison",
+            "es": "Temporada"
+          },
+          "options": [
+            {
+              "value": "summer",
+              "label": {
+                "en": "Summer (Jun-Sep)",
+                "fr": "Été (juin-sept.)",
+                "de": "Sommer (Jun-Sep)",
+                "es": "Verano (jun-sep)"
+              }
+            },
+            {
+              "value": "winter",
+              "label": {
+                "en": "Winter (Oct-May)",
+                "fr": "Hiver (oct.-mai)",
+                "de": "Winter (Okt-Mai)",
+                "es": "Invierno (oct-may)"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "season",
+          "type": "string",
+          "label": {
+            "en": "Season",
+            "fr": "Saison",
+            "de": "Saison",
+            "es": "Temporada"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price ($/kWh)",
+            "fr": "Prix ($/kWh)",
+            "de": "Preis ($/kWh)",
+            "es": "Precio ($/kWh)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "get_current_rate",
+      "label": {
+        "en": "Get the current rate",
+        "fr": "Obtenir le tarif actuel",
+        "de": "Aktuellen Tarif abrufen",
+        "es": "Obtener la tarifa actual"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Returns the price, period and time to the next peak.",
+        "fr": "Renvoie le prix, la période et le délai avant la prochaine pointe.",
+        "de": "Liefert Preis, Tarifzeit und Zeit bis zur nächsten Spitze.",
+        "es": "Devuelve el precio, el periodo y el tiempo hasta la próxima punta."
       },
       "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price ($/kWh)",
+            "fr": "Prix ($/kWh)",
+            "de": "Preis ($/kWh)",
+            "es": "Precio ($/kWh)"
+          }
+        },
+        {
+          "key": "period",
+          "type": "string",
+          "label": {
+            "en": "Rate period",
+            "fr": "Période tarifaire",
+            "de": "Tarifzeit",
+            "es": "Periodo tarifario"
+          }
+        },
+        {
+          "key": "is_peak",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Peak now",
+            "fr": "Pointe en cours",
+            "de": "Spitze aktiv",
+            "es": "Punta en curso"
+          }
+        },
+        {
+          "key": "minutes_to_next_peak",
+          "type": "number",
+          "label": {
+            "en": "Minutes to next peak",
+            "fr": "Minutes avant la prochaine pointe",
+            "de": "Minuten bis zur nächsten Spitze",
+            "es": "Minutos hasta la próxima punta"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "rate_status",
+      "label": {
+        "en": "SCE rate",
+        "fr": "Tarif SCE",
+        "de": "SCE-Tarif",
+        "es": "Tarifa SCE"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Current price, rate period and time to the next peak.",
+        "fr": "Prix actuel, période tarifaire et délai avant la prochaine pointe.",
+        "de": "Aktueller Preis, Tarifzeit und Zeit bis zur nächsten Spitze.",
+        "es": "Precio actual, periodo tarifario y tiempo hasta la próxima punta."
+      },
+      "icon": "zap",
       "action_timeout_seconds": 15
     }
-  ]
+  ],
+  "countries": ["US"]
 }
